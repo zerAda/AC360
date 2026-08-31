@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 import re
-from typing import Callable, Iterable, Optional
+from typing import Any, Callable, Dict, Iterable, Optional
 
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 DEFAULT_ALLOWED_EXT = frozenset({".pdf", ".docx", ".png", ".jpg", ".jpeg", ".tiff", ".tif"})
@@ -98,8 +98,8 @@ def download_document(
         # Content-Length sont absents/0 ne peut donc plus OOM le worker : le
         # transfert est interrompu dès le dépassement de max_bytes.
         stream = http_stream or httpx.stream
-        stream_kwargs = ({"timeout": 60.0} if content_headers is None
-                         else {"headers": content_headers, "timeout": 60.0})
+        stream_kwargs: Dict[str, Any] = ({"timeout": 60.0} if content_headers is None
+                                         else {"headers": content_headers, "timeout": 60.0})
         total = 0
         chunks = []
         with stream("GET", content_url, **stream_kwargs) as content_resp:
